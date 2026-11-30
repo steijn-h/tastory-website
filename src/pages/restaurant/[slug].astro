@@ -60,11 +60,15 @@ if (lookup.status === 'ok' && isUuid(param) && lookup.restaurant.slug) {
 
 const restaurant: Restaurant | null = lookup.status === 'ok' ? lookup.restaurant : null;
 
+// Taste Stories staan tijdelijk uit (ook uit de app gehaald). Weer aanzetten:
+// SHOW_STORIES op true; dan worden ze weer opgehaald en onder de reviews getoond.
+const SHOW_STORIES = false;
+
 const [reviewPage, stats, stories, allRestaurants, brandColor] = restaurant
   ? await Promise.all([
       getReviews(restaurant.id),
       getReviewStats(restaurant.id),
-      getStories(restaurant.id),
+      SHOW_STORIES ? getStories(restaurant.id) : Promise.resolve([]),
       getAllRestaurants(),
       getBrandColor(restaurant.id),
     ])
