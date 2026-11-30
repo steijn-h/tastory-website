@@ -493,7 +493,7 @@ const breadcrumbLd = {
             <section class="block" id="reviews">
               <div class="reviews-head">
                 <h2>Reviews{listedCount > 0 ? ` (${listedCount})` : ''}</h2>
-                <a class="btn btn-ghost btn-sm" href={`${canonicalPath}/review`} rel="nofollow">Schrijf een review</a>
+                <a class="btn btn-ghost btn-sm" href={`${canonicalPath}/review`} rel="nofollow" data-astro-prefetch="false">Schrijf een review</a>
               </div>
 
               {stats && stats.count > 0 && (
@@ -554,7 +554,7 @@ const breadcrumbLd = {
                 <p class="muted empty">Reviews kunnen op dit moment niet geladen worden.</p>
               ) : reviews.length === 0 ? (
                 <div class="empty-reviews">
-                  <p><strong>Nog geen reviews.</strong> Ben jij hier geweest? <a href={`${canonicalPath}/review`} rel="nofollow">Deel als eerste je ervaring.</a></p>
+                  <p><strong>Nog geen reviews.</strong> Ben jij hier geweest? <a href={`${canonicalPath}/review`} rel="nofollow" data-astro-prefetch="false">Deel als eerste je ervaring.</a></p>
                 </div>
               ) : (
                 <>

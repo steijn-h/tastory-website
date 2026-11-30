@@ -42,6 +42,7 @@ if (!resume) {
                     <a
                       class="ui-btn ui-btn-ghost ui-btn-block"
                       href={`/auth/oauth?provider=apple&next=${encodeURIComponent(next)}`}
+                      data-astro-prefetch="false"
                     >
                       Doorgaan met Apple
                     </a>
@@ -50,6 +51,7 @@ if (!resume) {
                     <a
                       class="ui-btn ui-btn-ghost ui-btn-block"
                       href={`/auth/oauth?provider=google&next=${encodeURIComponent(next)}`}
+                      data-astro-prefetch="false"
                     >
                       Doorgaan met Google
                     </a>
