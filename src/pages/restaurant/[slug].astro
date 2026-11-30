@@ -374,13 +374,29 @@ const breadcrumbLd = {
           <div class="head-main">
             <h1 class="name">{name}</h1>
             <div class="head-meta">
-              {score !== null && (
-                <a href="#reviews" class="head-score">
-                  <RatingStars rating={score} size={18} />
-                  <strong>{formatScore(score)}</strong>
-                  <span class="muted">{reviewCount === 1 ? '1 review' : `${reviewCount} reviews`}</span>
+              {/* Tastory en Google naast elkaar, duidelijk gescheiden. De Google-score
+                  wordt in de browser ingevuld (zie script); zonder blijft hij weg. */}
+              <span class="head-scores">
+                {score !== null ? (
+                  <a href="#reviews" class="head-score">
+                    <span class="head-src">Tastory</span>
+                    <RatingStars rating={score} size={16} />
+                    <strong>{formatScore(score)}</strong>
+                    <span class="muted">({reviewCount === 1 ? '1 review' : `${reviewCount} reviews`})</span>
+                  </a>
+                ) : (
+                  <a href="#reviews" class="head-score head-score-empty" data-g-head-empty hidden>
+                    <span class="head-src">Tastory</span>
+                    <span class="muted">nog geen reviews</span>
+                  </a>
+                )}
+                <a href="#reviews" class="head-score" data-g-head hidden>
+                  <span class="head-src">Google</span>
+                  <span class="google-stars" aria-hidden="true"><span>★★★★★</span><span class="google-stars-fill" data-g-head-fill>★★★★★</span></span>
+                  <strong data-g-head-score></strong>
+                  <span class="muted" data-g-head-count></span>
                 </a>
-              )}
+              </span>
               {[restaurant.cuisine, restaurant.vibe, restaurant.price_level ? priceWithRange(restaurant.price_level) : null]
                 .filter(Boolean)
                 .map((tag) => <span class="tag">{tag}</span>)}
@@ -493,7 +509,7 @@ const breadcrumbLd = {
             <section class="block" id="reviews">
               <div class="reviews-head">
                 <h2>Reviews{listedCount > 0 ? ` (${listedCount})` : ''}</h2>
-                <a class="btn btn-ghost btn-sm" href={`${canonicalPath}/review`} rel="nofollow">Schrijf een review</a>
+                <a class="btn btn-ghost btn-sm" href={`${canonicalPath}/review`} rel="nofollow" data-astro-prefetch="false">Schrijf een review</a>
               </div>
 
               {stats && stats.count > 0 && (
@@ -554,7 +570,7 @@ const breadcrumbLd = {
                 <p class="muted empty">Reviews kunnen op dit moment niet geladen worden.</p>
               ) : reviews.length === 0 ? (
                 <div class="empty-reviews">
-                  <p><strong>Nog geen reviews.</strong> Ben jij hier geweest? <a href={`${canonicalPath}/review`} rel="nofollow">Deel als eerste je ervaring.</a></p>
+                  <p><strong>Nog geen reviews.</strong> Ben jij hier geweest? <a href={`${canonicalPath}/review`} rel="nofollow" data-astro-prefetch="false">Deel als eerste je ervaring.</a></p>
                 </div>
               ) : (
                 <>
@@ -870,10 +886,11 @@ const breadcrumbLd = {
   });
   video?.addEventListener('webkitendfullscreen', closedFullscreen);
 
-  // Google-score pas ophalen als de reviews in beeld komen (elke opvraag kost
-  // geld bij Google), en niet voor bots.
+  // Google-score ophalen (staat bovenaan naast de Tastory-score en bij de
+  // reviews). Elke opvraag kost geld bij Google: niet voor bots, en pas als de
+  // pagina zichtbaar is (niet bij voorladen op de achtergrond).
   const googleBox = document.querySelector<HTMLElement>('[data-google-rating]');
-  if (googleBox && 'IntersectionObserver' in window && !/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)) {
+  if (googleBox && !/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)) {
     const loadGoogle = async () => {
       try {
         const res = await fetch(`/api/google-rating?id=${encodeURIComponent(googleBox.dataset.restaurant ?? '')}`);
@@ -885,20 +902,31 @@ const breadcrumbLd = {
         googleBox.querySelector('[data-g-count]')!.textContent = g.count === 1 ? '1 review op Google' : `${nl(g.count)} reviews op Google`;
         googleBox.querySelector<HTMLAnchorElement>('[data-g-link]')!.href = g.url;
         googleBox.hidden = false;
+        // Ook bovenaan, naast de Tastory-score.
+        const head = document.querySelector<HTMLElement>('[data-g-head]');
+        if (head) {
+          head.querySelector('[data-g-head-score]')!.textContent = nl(g.rating, 1);
+          head.querySelector<HTMLElement>('[data-g-head-fill]')!.style.width = `${(g.rating / 5) * 100}%`;
+          head.querySelector('[data-g-head-count]')!.textContent = `(${g.count === 1 ? '1 review' : `${nl(g.count)} reviews`})`;
+          head.setAttribute('aria-label', `Google: ${nl(g.rating, 1)} van 5 sterren uit ${nl(g.count)} reviews`);
+          head.hidden = false;
+          const empty = document.querySelector<HTMLElement>('[data-g-head-empty]');
+          if (empty) empty.hidden = false;
+        }
       } catch {
         // Geen Google-score; de pagina werkt gewoon door.
       }
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          void loadGoogle();
-        }
-      },
-      { rootMargin: '300px 0px' },
-    );
-    io.observe(document.getElementById('reviews') ?? googleBox);
+    if (document.visibilityState === 'visible') {
+      void loadGoogle();
+    } else {
+      const onVisible = () => {
+        if (document.visibilityState !== 'visible') return;
+        document.removeEventListener('visibilitychange', onVisible);
+        void loadGoogle();
+      };
+      document.addEventListener('visibilitychange', onVisible);
+    }
   }
 
   // Meer reviews laden (HTML-fragment van /partials/reviews).
@@ -1145,6 +1173,26 @@ const breadcrumbLd = {
   }
   .head-score:hover .muted {
     text-decoration: underline;
+  }
+  .head-scores {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    margin-right: 0.35rem;
+  }
+  .head-scores .head-score {
+    margin-right: 0;
+  }
+  .head-score[hidden] {
+    display: none;
+  }
+  .head-src {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
   }
   .tag {
     display: inline-flex;

@@ -151,7 +151,10 @@ const name = restaurant?.name ?? 'Restaurant';
               <p class="ui-muted intro">
                 Je ervaring is ontvangen. Hij wacht op verificatie en wordt zichtbaar zodra meerdere
                 bezoeken zijn geverifieerd. Je vindt hem terug onder{' '}
-                <a href="/account#reviews">Mijn Tastory</a>.
+                <a href="/account#reviews" data-astro-prefetch="false">
+                  Mijn Tastory
+                </a>
+                .
               </p>
               <a class="ui-btn ui-btn-primary" href={backPath}>
                 Terug naar {name}

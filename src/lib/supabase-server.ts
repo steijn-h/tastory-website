@@ -27,7 +27,12 @@ export function getServerSupabase({ request, cookies }: Context): SupabaseClient
         for (const { name, value, options } of list) cookies.set(name, value, options);
       },
     },
-    global: { headers: { 'X-Client-Info': 'tastory-website' } },
+    global: {
+      headers: { 'X-Client-Info': 'tastory-website' },
+      // Nooit lang blijven hangen als Supabase traag is (zelfde als lib/supabase.ts).
+      fetch: (input, init) =>
+        fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(8000) }),
+    },
   });
 }
 
