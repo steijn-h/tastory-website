@@ -39,6 +39,24 @@ const ogImage = customOgImage ?? defaultOgImage.toString();
     <meta name="description" content={description} />
     {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     <meta name="theme-color" content="#F5EBDD" />
+    <!-- Vangnet: lukt een verkleinde foto via Vercel niet (bijv. maandlimiet
+         op, dan geeft Vercel een fout), toon dan de originele foto. -->
+    <script is:inline>
+      document.addEventListener(
+        'error',
+        function (e) {
+          var img = e.target;
+          if (!img || img.tagName !== 'IMG') return;
+          var src = img.getAttribute('src') || '';
+          if (src.indexOf('/_vercel/image?') !== 0) return;
+          var orig = new URLSearchParams(src.split('?')[1]).get('url');
+          if (!orig || orig.indexOf('https://') !== 0) return;
+          img.removeAttribute('srcset');
+          img.src = orig;
+        },
+        true,
+      );
+    </script>
     {noindex && <meta name="robots" content="noindex" />}
 
     <!-- Open Graph -->
