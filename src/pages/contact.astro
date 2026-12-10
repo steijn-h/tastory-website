@@ -68,6 +68,10 @@ cacheStaticPage(Astro);
         <div class="info-card">
           <h3>Contact</h3>
           <p><a href="tel:+31624774605">06 24 77 46 05</a></p>
+          <p class="no-reservations">
+            Let op: via dit nummer kun je niet reserveren. Wil je een tafel? Bel of boek bij het
+            restaurant zelf; het nummer en de reserveerlink staan op de pagina van het restaurant.
+          </p>
           <p><a href="mailto:Info@tastory.nl">Info@tastory.nl</a></p>
           <p>
             <a href="https://instagram.com/Tastory.app" target="_blank" rel="noopener"
@@ -274,6 +278,11 @@ cacheStaticPage(Astro);
     font-size: var(--text-base);
     line-height: 1.7;
     color: var(--text-muted);
+  }
+  .info-card .no-reservations {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    margin: var(--space-xs) 0 var(--space-sm);
   }
 
   .info-card a {

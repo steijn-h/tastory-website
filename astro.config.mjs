@@ -9,9 +9,12 @@ export default defineConfig({
     // Vercel maakt van de (grote) restaurantfoto's in Supabase kleine,
     // moderne versies op de maat die nodig is: zie src/lib/image.ts.
     imagesConfig: {
-      // Weinig maten en alleen WebP: op het Hobby-plan van Vercel geldt een
-      // maandlimiet (ca. 5.000 omzettingen; elke foto × maat × formaat telt).
-      sizes: [480, 640, 1280],
+      // Twee maten en alleen WebP: op het Hobby-plan van Vercel geldt een
+      // maandlimiet van 5.000 omzettingen (elke foto × maat telt één keer).
+      // Met ~800 foto's: 640 voor alle foto's + 1280 voor de hoofdfoto ≈ 1.100.
+      // Boven de limiet geeft Vercel een fout; BaseLayout valt dan terug op
+      // de originele foto.
+      sizes: [640, 1280],
       domains: ['vyqpdtjpocndgdqylzeo.supabase.co'],
       formats: ['image/webp'],
       minimumCacheTTL: 60 * 60 * 24 * 30,

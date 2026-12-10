@@ -5,7 +5,7 @@
 // voor andere bronnen blijft de originele URL.
 
 // Gelijk houden met imagesConfig.sizes in astro.config.mjs.
-const SIZES = [480, 640, 1280];
+const SIZES = [640, 1280];
 const OPTIMIZABLE_HOST = 'vyqpdtjpocndgdqylzeo.supabase.co';
 
 function optimizable(src: string): boolean {
