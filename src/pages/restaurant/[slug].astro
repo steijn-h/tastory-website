@@ -646,6 +646,9 @@ const breadcrumbLd = {
                     <a href={phoneHref} class="text-link">{phone}</a>
                   </li>
                 )}
+                <li class="info-note">
+                  Reserveren doe je rechtstreeks bij {name}. Tastory neemt zelf geen reserveringen aan.
+                </li>
                 {website && (
                   <li>
                     <span class="info-label">Website</span>
@@ -1686,6 +1689,11 @@ const breadcrumbLd = {
     height: 100%;
     border: 0;
     display: block;
+  }
+  .info-note {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    line-height: 1.5;
   }
   .info-list {
     list-style: none;
