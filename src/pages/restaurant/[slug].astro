@@ -37,7 +37,8 @@ import {
   todayDutch,
 } from '../../lib/format';
 import { APP_STORE_URL, SITE_URL } from '../../lib/links';
-import { describeRestaurant, describeRestaurantShort } from '../../lib/restaurant-text';
+import { describeRestaurant } from '../../lib/restaurant-text';
+import { fitTitle } from '../../lib/seo-title';
 import { imageSrcset, imageUrl } from '../../lib/image';
 import {
   cuisineAdjective,
@@ -179,24 +180,17 @@ const regionCuisineHub =
 
 // ── SEO ────────────────────────────────────────────────────────────────────
 const canonicalPath = restaurant ? restaurantPath(restaurant) : `/restaurant/${param}`;
-// Titel belooft alleen wat er op de pagina staat (foto’s, menukaart, reviews).
-const titleKind = primaryCuisine
-  ? `${cuisineAdjective(primaryCuisine, false) ?? primaryCuisine} restaurant`
-  : 'restaurant';
+// Titel: eerst waar mensen op zoeken (naam + plaats), dan wat ze hier vinden.
+// Alleen beloven wat er echt op de pagina staat; zie src/lib/seo-title.ts.
+const titleBase =
+  city && !name.toLowerCase().includes(city.toLowerCase()) ? `${name} ${city}` : name;
 const titleExtras = [
-  photos.length > 0 ? `foto's` : null,
   menuImages.length > 0 || menuLink ? 'menukaart' : null,
   (restaurant?.published_review_count ?? 0) + (restaurant?.pending_review_count ?? 0) > 0 ? 'reviews' : null,
+  hours.length > 0 ? 'openingstijden' : null,
+  photos.length > 0 ? `foto's` : null,
 ].filter((x) => x !== null) as string[];
-const titleExtrasText =
-  titleExtras.length > 1
-    ? `${titleExtras.slice(0, -1).join(', ')} & ${titleExtras[titleExtras.length - 1]}`
-    : (titleExtras[0] ?? '');
-const title = restaurant
-  ? `${name}${city ? ` in ${city}` : ''}, ${titleKind}${
-      titleExtras.length ? ` met ${titleExtrasText.replace(' & ', ' en ')}` : ''
-    } | Tastory`
-  : 'Restaurant niet gevonden | Tastory';
+const title = restaurant ? fitTitle(titleBase, titleExtras) : 'Restaurant niet gevonden | Tastory';
 // Eigen, feitelijke samenvatting: de beschrijving komt vaak letterlijk van de
 // site van het restaurant (dubbele content voor Google). Deze zin is per
 // pagina uniek en makkelijk te citeren door zoekmachines en AI-assistenten.
@@ -213,27 +207,42 @@ const textInput = restaurant
     }
   : null;
 const summary = textInput ? describeRestaurant(textInput) : '';
-// Alleen noemen wat er echt op de pagina staat.
+// Meta-omschrijving (de tekst onder de titel in Google): eerst wat je hier
+// vindt, dan wat het restaurant onderscheidt (keuken, sfeer, prijs, score).
+// Het adres alleen als er nog ruimte is: dat toont Google Maps al.
 const metaShowsList = [
-  photos.length > 0 ? `foto's` : null,
   menuImages.length > 0 || menuLink ? 'de menukaart' : null,
   hours.length > 0 ? 'openingstijden' : null,
+  photos.length > 0 ? `foto's` : null,
 ].filter((x) => x !== null) as string[];
-const metaShows =
+const metaWhere = city && !name.toLowerCase().includes(city.toLowerCase()) ? ` in ${city}` : '';
+const metaOpening =
   metaShowsList.length === 0
-    ? 'adres en contactgegevens'
-    : metaShowsList.length === 1
-      ? metaShowsList[0]
-      : `${metaShowsList.slice(0, -1).join(', ')} en ${metaShowsList[metaShowsList.length - 1]}`;
-// Zonder geneste template-strings: daar raakt de Astro-compiler hier van in
-// de war (dan vindt hij het einde van dit blok niet meer).
+    ? 'Adres en contactgegevens van ' + name + metaWhere + '.'
+    : 'Bekijk ' +
+      (metaShowsList.length === 1
+        ? metaShowsList[0]
+        : metaShowsList.slice(0, -1).join(', ') + ' en ' + metaShowsList[metaShowsList.length - 1]) +
+      ' van ' + name + metaWhere + '.';
+const metaAdjective = primaryCuisine ? cuisineAdjective(primaryCuisine, false) : null;
+const metaVibe = splitCuisines(restaurant?.vibe)[0]?.toLowerCase() ?? null;
+const metaPrice = restaurant?.price_level ? priceLabel(restaurant.price_level) : null;
+const metaFacts = [
+  metaAdjective ? metaAdjective + ' restaurant' : 'Restaurant',
+  metaVibe,
+  metaPrice ? 'prijsklasse ' + metaPrice : null,
+].filter((x) => x !== null) as string[];
 const metaScore =
   score !== null && reviewCount > 0
-    ? ' ' + formatScore(score) + '/5 uit ' + (reviewCount === 1 ? '1 review' : reviewCount + ' reviews') + '.'
+    ? ' Tastory-score ' + formatScore(score) + '/5 uit ' + (reviewCount === 1 ? '1 review' : reviewCount + ' reviews') + '.'
     : '';
-const metaLead = textInput
-  ? describeRestaurantShort(textInput) + metaScore + ' Bekijk ' + metaShows + ' op Tastory.'
-  : '';
+// Score vóór de feiten: sterren/score is wat het meest opvalt in Google.
+const metaBody = metaOpening + metaScore + ' ' + metaFacts.join(', ') + '.';
+const metaStreet = restaurant?.address?.split(',')[0]?.trim() ?? '';
+const metaLead =
+  metaStreet && (metaBody + ' Adres: ' + metaStreet + '.').length <= 158
+    ? metaBody + ' Adres: ' + metaStreet + '.'
+    : metaBody;
 const description = restaurant ? metaLead : 'Dit restaurant staat niet (meer) op Tastory.';
 const keywords = restaurant
   ? [name, city, restaurant.cuisine, restaurant.vibe, city ? `restaurant ${city}` : null, 'reviews', 'Tastory'].filter(

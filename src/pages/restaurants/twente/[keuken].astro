@@ -5,6 +5,7 @@
 // plaats wel een nuttig overzicht. Alles komt uit de eigen gegevens.
 export const prerender = false;
 
+import { fitTitle } from '../../../lib/seo-title';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import RestaurantCard from '../../../components/RestaurantCard.astro';
 import BackLink from '../../../components/BackLink.astro';
@@ -92,7 +93,7 @@ const vibeText =
 
 const path = `/restaurants/${REGION_SLUG}/${keuken}`;
 const title = group
-  ? `${label} in ${REGION_NAME} (${restaurants.length}) per plaats | Tastory`
+  ? fitTitle(`${label} in ${REGION_NAME}`, [`${restaurants.length} adressen`, 'per plaats'])
   : 'Niet gevonden | Tastory';
 const description = group
   ? `${restaurants.length} ${inSentence} in ${REGION_NAME}, per plaats: ${

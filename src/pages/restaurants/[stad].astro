@@ -3,6 +3,7 @@
 // op zoekopdrachten als "restaurant Utrecht".
 export const prerender = false;
 
+import { fitTitle } from '../../lib/seo-title';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RestaurantGrid from '../../components/RestaurantGrid.astro';
 import BackLink from '../../components/BackLink.astro';
@@ -95,11 +96,21 @@ const hasReviews = restaurants.some(
   (r) => (r.published_review_count ?? 0) + (r.pending_review_count ?? 0) > 0,
 );
 const topCuisineNames = cuisineFacts.slice(0, 3).map((c) => c.name);
+// Zoekterm vooraan ("restaurants Almelo"), dan wat je krijgt. Het aantal
+// alleen als het indruk maakt: "(1)" bij een dorp nodigt niet uit.
 const title = group
-  ? `Restaurants in ${name} (${restaurants.length}), uit eten in ${name}${hasReviews ? ' met reviews' : ''} | Tastory`
+  ? fitTitle(
+      `Restaurants in ${name}`,
+      [
+        restaurants.length >= 5 ? `${restaurants.length} adressen` : null,
+        'menukaart',
+        hasReviews ? 'reviews' : null,
+        `foto's`,
+      ].filter((x): x is string => x !== null),
+    )
   : 'Stad niet gevonden | Tastory';
 const description = group
-  ? `${restaurants.length} restaurants in ${name} op Tastory${
+  ? `${restaurants.length === 1 ? '1 restaurant' : `${restaurants.length} restaurants`} in ${name} op Tastory${
       topCuisineNames.length ? `, o.a. ${topCuisineNames.join(', ')}` : ''
     }. Met foto's, adres, openingstijden en prijsklasse per restaurant.`
   : 'Deze stad staat (nog) niet op Tastory.';
