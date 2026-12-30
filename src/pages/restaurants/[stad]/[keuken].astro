@@ -5,6 +5,7 @@
 // wel (oude links) maar met noindex.
 export const prerender = false;
 
+import { fitTitle } from '../../../lib/seo-title';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import RestaurantGrid from '../../../components/RestaurantGrid.astro';
 import BackLink from '../../../components/BackLink.astro';
@@ -104,7 +105,11 @@ const regionHub =
 
 const path = `/restaurants/${stad}/${keuken}`;
 const title = group
-  ? `${label} in ${cityName} (${restaurants.length}) met prijs en sfeer | Tastory`
+  ? fitTitle(`${label} in ${cityName}`, [
+      ...(restaurants.length >= 5 ? [`${restaurants.length} adressen`] : []),
+      'menukaart',
+      'prijzen',
+    ])
   : 'Niet gevonden | Tastory';
 const description = group
   ? `${label} in ${cityName}: ${countLabel(restaurants.length)} op Tastory${
